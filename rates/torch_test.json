@@ -1,0 +1,13 @@
+{
+  "torch": "2.15.0+cpu",
+  "seed": 17,
+  "cases": 341,
+  "max_abs_forward_error": 5.329070518200751e-15,
+  "gradchecks": {
+    "residual": true,
+    "cross": true,
+    "soft12_pair": true,
+    "max12_sp": true,
+    "linear_lme": true
+  }
+}

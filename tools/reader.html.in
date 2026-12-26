@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MR-TRACE 19k · 哪些时间证据值得保留</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:#f1f5f4;color:#192e37;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;--g:#00756b;--b:#335c92;--sep:#dbe7e3}
+body{margin:0 auto;max-width:1210px;background:white}header,main,footer,nav{padding:32px clamp(18px,4.5vw,68px)}header{background:#103d43;color:white;padding-block:43px 38px}
+header p{color:#d5e9e5;margin:10px 0 26px}header small{letter-spacing:.13em;color:#9ee4d5}
+h1,h2,h3,p{margin:12px 0}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.03em;line-height:1.35}
+h2{font-size:25px;line-height:1.45;margin:42px 0 18px;border-top:2px solid #17343b;padding-top:20px}h2 span{color:var(--g);font:17px Georgia;margin-right:12px}h3{font-size:18px}
+a{color:#155870;text-underline-offset:4px}nav{display:flex;gap:8px 24px;padding-block:14px;flex-wrap:wrap;background:#f1f7f5}nav a{text-decoration:none;font-weight:600;font-size:14px}main{padding-top:0}small,.note{color:#5a7277;font-size:14px}.grid,.panels{display:grid;grid-template-columns:1fr 1fr;gap:24px}.headline{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding-top:15px;border-top:1px solid #528083}.headline strong{font:700 clamp(27px,3vw,38px) Georgia}.headline span{color:#b3f4d8}.headline em{font:inherit;color:#bad7d4}.headline b{display:block;width:100%;font-weight:500}
+.scroll{overflow:auto;margin:14px 0 8px;max-height:575px}table{font:14px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;border-collapse:separate;border-spacing:0;width:100%;border-bottom:2px solid #334d55}
+td,th{padding:9px 12px;text-align:right;border-bottom:1px solid var(--sep)}
+th{position:sticky;top:0;color:#1c4b52;background:#edf5f3;border-top:2px solid #334d55;z-index:1}
+td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#eef7f5}
+p b,td b,.bar b{color:var(--g)}.neg{color:#ad4935!important}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:24px 0 14px}.flow div{padding:17px;background:#ecf4f2;border-top:3px solid var(--g);color:#315259;font-size:14px}
+.flow strong{display:block;color:#103d43;font-size:16px;margin-bottom:7px}.finding{padding:17px 20px;background:#fbf4e8;border-left:4px solid #af691c;color:#66441f;margin:20px 0}
+code,.math{font:14px/1.65 ui-monospace,Consolas,monospace;background:#eef4f3;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}.math{font-size:16px;padding:13px 18px;display:block;color:#123c46}
+.bar{display:grid;grid-template-columns:145px 1fr 53px;gap:8px;font:13px/1.8 system-ui;font-variant-numeric:tabular-nums;align-items:center}
+.bar>div{background:linear-gradient(90deg,#f5f8f7 49.8%,#9db4b1 49.8% 50.2%,#f5f8f7 50.2%);height:16px;position:relative}.bar i{position:absolute;top:3px;bottom:3px}.bar b{text-align:right}.bar small{font-size:12px}.bar:hover{background:#eef6f5}
+details{border-top:1px solid var(--sep);margin:14px 0;padding:10px 0}summary{cursor:pointer;font-weight:650;color:#21545c}
+.filters{display:flex;gap:8px;flex-wrap:wrap}select,input{font:inherit;max-width:100%;padding:7px 10px;border:1px solid #b5c9c8;border-radius:4px;color:#193f47;background:#fff}
+input{flex:1;min-width:150px}footer{background:#edf4f1;color:#37545e}#cases td:first-child{white-space:normal;min-width:240px;max-width:430px;overflow-wrap:anywhere}#cases tr td:first-child small{display:block}li{margin:.5em 0}
+@media(max-width:820px){.panels,.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}td,th{padding:7px 8px}.bar{grid-template-columns:126px 1fr 50px}h2{font-size:22px}}
+</style>
+<body id="top"><header><small>MR-TRACE　/　19K FROZEN　　·　　TSB-AD　/　530 SERIES</small><h1>哪些时间证据值得保留？</h1>
+<p>同一组冻结权重，同一条读出规则。先让每个时间位置寻找相似上下文，再让主干响应决定每个通道、每个倍率能补充多少证据。</p>
+<div class="grid"><div class="headline"><b>TSB-AD-U　350 条</b><em>50.83%　→</em><strong>56.91%</strong><span>+6.08 pp</span></div><div class="headline"><b>TSB-AD-M　180 条</b><em>55.79%　→</em><strong>59.86%</strong><span>+4.06 pp</span></div></div></header>
+<nav><a href="#overview">结果</a><a href="#mechanism">模型内部</a><a href="#ablation">受控对比</a><a href="#source">泛化性</a><a href="#case">530 条序列</a><a href="#replay">复核与代码</a></nav>
+<main><h2 id="overview"><span>01</span>两种读出都提高了单变量和多变量的平均分</h2>
+<p>主表列出两轮实验各自在开发集选出的统一配置。<b>建议先用 block_support 做主实验。</b>它每两点发出一次查询，最多取 384 个键，结构更短。逐点读出 trust 将上限增至 768 个键，U 多得 0.65 个百分点，M 两者相差约 0.014 个百分点。页首展示逐点读出。</p>@@GRADES@@
+<p class="note">VUS-PR 以 % 展示，差值为百分点。区间按来源成组、有放回做 20,000 次配对重采样，种子 17。来源 Δ 对来源等权，去重 Δ 对不同 CSV 的 SHA-256 等权。保留 U 336、M 164 种文件。文件哈希不同也可能具有相同观测。</p>
+<p class="finding">这是冻结模型的离线读出实验。完整评测复用原版模型的分数，保留已发布的六倍率校准。候选读出全部使用 PyTorch，不另加统计检测器、kNN、目标域微调或独立参考库。尚未从头联合训练，也未经官方榜单验证。U 仍未达到 60%。</p>
+<h2 id="mechanism"><span>02</span>把定位信息送回逐点读出</h2>
+<p>当输入只有一个通道，PMA 沿通道轴的注意力权重必为 1。种子残差和后续非线性仍会改变表示，删掉池化未必能找回 patch 内丢失的定位信息。这里直接检验一个假设，允许位置之间交换信息后，能否用同一信号的其他片段解释当前局部形状？</p>
+<div class="flow"><div><strong>① 同一模型</strong>沿用原始 19k 网络，同时取输入投影对 8 个值槽的局部导数。</div><div><strong>② 非重叠证据</strong>查询和键的原始块必须互不重叠，避免模型直接复制当前点。</div><div><strong>③ 通道与倍率</strong>把每条误差轨迹对齐回原时间轴，和原生检测响应逐点比较。</div><div><strong>④ 残差更新</strong>只累加得到正向支持的证据。用通道数控制规模，保留原生读出。</div></div>
+<p>设 y 为原版最终分数经中心化与均方根归一化后的向量，E 的每一行为一个倍率与通道的局部能量轨迹，也按同样方式归一化。T 是序列长度，C 是通道数。</p>
+<div class="math">q = ReLU(E y / T)　　s = y + Eᵀ q / C</div>
+<p>这个更新可以解释为一次有约束的投影梯度步。以 a=0 为初值，对目标 ‖y−Eᵀa‖²/(2T) 做单位步长梯度下降，再投影至非负正交象限，得到 a=q。最后按通道数缩放重构分量，作为残差写回。它是一次更新，不能保证已经求到非负最小二乘的最优解。</p>
+<p><b>一个可检验的限制</b>　有 yᵀ(s−y)=T‖q‖²/C ≥ 0。新证据整体沿着原响应增强，但这一性质不保证 VUS-PR 单调增加。若所有行的内积都不为正，读出退回 y。完全漏检并且没有相关证据的异常仍然难以修复。</p>
+<details><summary>展开计算细节、掩码、温度和边界处理</summary>
+<ol><li>对单条完整观测矩阵 X 沿时间做通道独立 LayerNorm。各倍率 d∈{1,2,4,8,16,32} 用步长和核宽同为 d 的平均池化，尾桶只计算有效点。池化后不足 18 点的倍率跳过。原序列不足 18 点时一体实现直接返回原分数。</li>
+<li>输入投影在零值槽、16 个可见与行标志置一、辅助槽为零处求 8 个值槽的 Jacobian J。令 G=JᵀJ / (tr(JᵀJ)/8)。它含原线性通路和 GELU 修正通路的解析导数。对齐补零后，令各 8 点局部向量 v 间距离为 Dᵢⱼ=(vᵢ−vⱼ)ᵀG(vᵢ−vⱼ)。</li>
+<li>block_support 用步长 2，左补 3、右补 3 加长度奇偶余数。仅从完整中心点对均匀抽取至多 384 个键，距离小于 4 个查询步的位置不可见。使用 softmax(−D/0.08)，求期望距离除 8，一对中心点共享该值。</li>
+<li>trust 步长为 1，左补 3、右补 4，均匀抽取至多 768 个键。先对每个键在键集内排除间隔不足 8 的位置，用同样的注意力求期望距离，开方后做均方根归一化得到 b。再在查询注意力里用 −D/0.08−b 作为 logit，排除间隔不足 8 的键。与其他位置不相似的键被降低权重。</li>
+<li>局部能量 e 经过 e/(√(e+10⁻⁸)+10⁻⁴)，按时间做均方根归一化。在每个原生倍率以线性方式放大 d 倍，align_corners=False，截到 T，随后中心化、归一化得到 E。此处的线性恢复用于定位误差轨迹，原版检测器继续沿用 12d 恢复及原校准。</li>
+<li>计算量随通道、时间和键上限的乘积变化。键与键互比另需每通道每尺度 O(K²) 运算。实现按通道和查询分块，无需常驻完整 T×T 注意力。没有把吞吐量改善作为本轮结论。</li></ol></details>
+<h2 id="ablation"><span>03</span>验证新读出为何有效</h2>
+<p>第一轮只改六路分数的恢复和融合，31 个候选均未同时胜过发布版。开发候选 residual 的 U 为 51.57%，M 为 47.76%。仅去掉原有校准，M 已损失约 7.03 个百分点。后续各组固定原生输出，只改新证据的构造与传递。</p>
+@@CONTROL@@
+<p><b>通道数会放大更新。</b> 从 block_affinity 到 block_support 只多除了一次 C，U 理应完全不变。M 平均提升 3.81 个百分点，但按来源重采样的区间为 [−0.79, +10.12]。整套读出相对原版的证据，比这一个环节的独立证据更强。</p>
+<p><b>时序对齐比孤立键惩罚更重要。</b> 仅在计算 q 时将 y 循环平移半条序列，原始残差 y 不动。U 和 M 分别损失 6.09、3.88 个百分点。保留权重总和再均分给各行，仅损失 0.70、0.39 个百分点。把孤立键惩罚去掉，两侧差异都小于 0.03 个百分点。这支持时间对应能控制注入强度，尚不足以证明精细的行分配或键惩罚是必需的。</p>
+<p><b>不能把收益归给训练出的投影。</b> 固定读出，将 G 换为单位矩阵后，U 反而提高 0.64 个百分点，M 只下降 0.08 个百分点。用已训练 ATF 与最终 logits 的扰动响应替换 G 也未占优。论文中更值得检验的设计是显式保留局部形状、用原生响应限制证据写入，以及跨宽度的尺度控制。</p>
+<details><summary>展开全部 132 个实验行，含重复对照与失败配置</summary><p>五组实验依次包含 31、21、32、20、28 个对照行。不同组有重复实现。各行按实验分组排列，未按测试分数挑选统一方案。两个任务分别回看最优不能拼成同一个模型。</p>@@ALL@@</details><h2 id="source"><span>04</span>增益来自哪些来源？</h2><p>下面是 trust 相对原版的平均 VUS-PR 变化。左右两图以零为中心，范围均为 ±20 个百分点。来源旁的数字是序列数，悬停可查看原值和对总分的贡献。</p>
+<div class="panels"><section><h3>U　20 个来源上升，3 个下降</h3>@@BU@@</section><section><h3>M　13 个来源上升，4 个下降</h3>@@BM@@</section></div>
+<p>SVDB 的 28 条序列贡献了 M 总增益中的 2.59 个百分点，去掉该来源后仍增加 1.75 个百分点。U 退化最集中的来源是 OPPORTUNITY，27 条序列合计拉低整体 1.19 个百分点。Power 与 U 侧 SWaT 各只有 1 条，单例难以支持普遍结论。</p>
+<p class="finding">每次从开发集中移去与当前来源同名的所有样本，再重新选择统一规则时，逐点实验族的 U、M 仍分别增加 6.08、4.06 个百分点。不过两个开发集合都未出现过的来源仅有 U 3 条和 M 7 条，其增量分别为 −0.46 和 +2.08 个百分点。跨新领域的效果仍不确定。</p>
+<h2 id="case"><span>05</span>逐序列核查</h2>
+<div class="filters"><select id="task" aria-label="任务"><option value="U">TSB-AD-U</option><option value="M">TSB-AD-M</option></select><select id="src" aria-label="来源"></select><select id="how" aria-label="比较"><option value="7">trust</option><option value="6">block_support</option></select><select id="dir" aria-label="排序"><option value="1">退化在前</option><option value="-1">提升在前</option></select><input id="query" placeholder="文件名或来源" aria-label="文件名或来源"></div>
+<p id="count" class="note"></p>
+<div class="scroll"><table id="cases"><thead><tr><th>序列与长度</th><th>原版 ↑</th><th>block_support ↑</th><th>trust ↑</th><th id="dx">Δ</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2 id="replay"><span>06</span>怎样复核与继续研究</h2>
+<p>19k 冻结权重不变。先以 47 条 U、12 条 M 开发文件选型，均与正式文件的 CSV 哈希不重叠。每个实验族在开发集计算文件增益与来源增益的均值，再取 U、M 较小值最大者。逐点实验排除三个负对照。第一轮纯融合实验按自身的开发协议执行。系列之间参考了先前失败案例，因此这些区间不覆盖多轮尝试的选型偏差。</p>
+<p>530 条使用同一发行版分数缓存和相同标签，VUS-PR 采用 250 阈值。开发集以外的结果用于分析。530 条序列的原版分数逐条核对，另有 18 条、两种读出共 36 次用官方函数复核，相同输入下最大绝对差 2.22×10⁻¹⁶。该抽样限定为计算量较小的样本，并未用官方运行器重跑全部 530 条。逐点实验的 SWaT 第 172 条在单进程 5 GiB 显存预算下未跑完，随后使用 CPU 保持同一候选范围补齐。</p>
+<p>一体实现从原始输入重算六路时序，支持对当前参数求导。已用两个真实文件在 CPU 验证整条路径，CPU 与 GPU 数值精度和归约顺序会影响个别排名。U 的 NAB 010 原生分数对应 VUS-PR 为 43.97% 和 44.28%。M 的 TAO 116 整网 CPU 的 trust 为 85.60%，缓存评测为 85.64%。正式对比不混用两批原生分数。</p>
+<p><b>下一次训练优先验证什么？</b> 先把额外的 8 槽表示移入共享 tokenizer，联合训练主读出和支持度更新。给同一序列两个不同切块起点，在对齐后的公共有效区间约束位置响应一致，比较短脉冲与长平台；独立保留去校准对照。现有规则在 q=0 时不会纠正整段漏检，还应比较非负门控与可学习的有界正负门控。上述训练改动尚未测量。</p>
+<ul><li><a href="model/README.md">整网实现与反向验证</a> · <a href="model/trust_head.py">逐点注意力实现</a> · <a href="model/infer_one.py">从原始输入验证</a></li>
+<li><a href="results/summary-132.csv">全部对照表</a> · <a href="results/per-file.csv">逐文件结果</a> · <a href="results/paired-controls.csv">成对干预与区间</a> · <a href="results/source-withheld.csv">去同来源后重选</a></li>
+<li><a href="rates/README.md">第一轮分数融合</a> · <a href="results/transport/README.md">双点读出</a> · <a href="results/poly/README.md">逐点读出</a> · <a href="README.md">运行索引与边界</a></li></ul>
+</main><footer>MR-TRACE 19k · 离线架构实验　<a href="#top">回到顶部 ↑</a></footer>
+<script>
+const rows=@@DATA@@, el=k=>document.getElementById(k);
+function sources(){
+ const z=el('src');z.innerHTML='';z.add(new Option('全部来源',''));for(let k of [...new Set(rows.filter(x=>x[0]==el('task').value).map(x=>x[1]))].sort())z.add(new Option(k,k));draw()
+}
+function draw(){
+ const k=Number(el('how').value),key=el('query').value.trim().toLowerCase(),diff=x=>x[k]-x[5];
+ const r=rows.filter(x=>x[0]==el('task').value&&(!el('src').value||x[1]==el('src').value)&&x[2].toLowerCase().includes(key)).sort((a,b)=>Number(el('dir').value)*(diff(a)-diff(b)));
+ const head=k==7?'trust':'block_support';el('dx').textContent=head+' Δ';
+ el('count').textContent=r.length+' 条序列'+(r.length?'　'+head+' 平均变化 '+(r.reduce((a,b)=>a+diff(b),0)/r.length).toFixed(3)+' 个百分点':'');
+ const t=el('rows'); t.innerHTML='';
+ for(const x of r){
+ const tr=t.insertRow();let c=tr.insertCell();c.textContent=x[2];const small=document.createElement('small');small.textContent=x[3].toLocaleString()+' 点 · '+x[4]+' 通道';c.appendChild(small);
+ for(let j=5;j<=7;j++){let a=tr.insertCell();a.textContent=x[j].toFixed(2);if(j==k)a.style.fontWeight='bold'}
+ c=tr.insertCell();c.textContent=(diff(x)>0?'+':'')+diff(x).toFixed(2);c.style.color=diff(x)<0?'#b64936':'#006c63'
+ }}
+el('task').onchange=sources;for(const k of ['src','how','dir','query'])el(k).oninput=draw;sources();
+</script></body></html>

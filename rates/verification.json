@@ -1,0 +1,9 @@
+{
+  "files": 589,
+  "n_official": 37749177,
+  "max_u_score_error": 1.7763568394002505e-15,
+  "max_replayed_vus_error": 3.3306690738754696e-16,
+  "candidate_count": 31,
+  "simultaneous_u_m_wins": [],
+  "max_precision": "float64 CPU"
+}

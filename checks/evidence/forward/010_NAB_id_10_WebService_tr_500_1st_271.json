@@ -1,0 +1,11 @@
+{
+  "file": "010_NAB_id_10_WebService_tr_500_1st_271.csv",
+  "task": "U",
+  "period": 142,
+  "reference_native": 0.4428342657589988,
+  "metrics": {
+    "block_support": 0.4397387560282492,
+    "trust": 0.4397387560282492,
+    "baseline": 0.4397387560282492
+  }
+}

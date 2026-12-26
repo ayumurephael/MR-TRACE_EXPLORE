@@ -1,0 +1,11 @@
+{
+  "file": "116_TAO_id_1_Environment_tr_500_1st_3.csv",
+  "task": "M",
+  "period": 125,
+  "reference_native": 0.7978762546206996,
+  "metrics": {
+    "block_support": 0.8631071226107058,
+    "trust": 0.856039023647811,
+    "baseline": 0.7973589239132012
+  }
+}

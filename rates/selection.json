@@ -1,0 +1,14 @@
+{
+  "top": {
+    "recipe": "residual",
+    "U_source_gain": -0.011290059518030549,
+    "U_file_gain": 0.0010059464345873043,
+    "M_source_gain": -0.03361171554008443,
+    "M_file_gain": -0.04300030760050327,
+    "worst_source_gain": -0.03361171554008443,
+    "balanced_file_gain": -0.02099718058295798
+  },
+  "retain_published": true,
+  "plan_sha": "dbf988d80026ca7477226e9ac375942229b686f3473c26816baf76740ab06545",
+  "dev_sha": "72ae5c49625d158dea75d3502ae69f8ab88c0873bc042f13c4a7b84ea0cf29db"
+}
