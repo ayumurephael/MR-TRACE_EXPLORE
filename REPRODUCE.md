@@ -45,6 +45,8 @@ python -m experiments.run transport --checkpoint MR-TRACE-19k.pt --data /path/to
 
 对 `poly` 用 `python tools/select_poly.py outputs/poly/dev`，以排除三类负对照。该组的 `--stream` 用逐尺度归约降低内存。应用到长序列时先确认可用资源。
 
+本仓库已包含 [TSB-AD-U 原版分数](native/README.md)。单变量清单内的单文件实验可直接传入 `--native-dir native`。同时处理 U 和 M 的批量实验仍需补齐 M 缓存或省略该参数。
+
 可选的 `--native-dir` 指向用户已有的原版冻结输出，布局为 `<根目录>/<dev 或 eval>/<U 或 M>/<CSV 主文件名>.npy`。每个文件是一条对齐到原始长度的异常分数向量。正式缓存模式复查原生 VUS-PR，容差为 1e−7。未指定缓存时直接用本地权重重算。同一轮比较请固定底层预测来源和设备精度。
 
 历史实验采用共享原版缓存，其中 M 开发文件由原始 logit 按发行规则恢复。这里的可移植入口还允许直接输入恢复后的向量。原始观测、19k 权重和大体积逐倍率缓存都未再分发。第一轮纯倍率研究独立存放在 [rates](rates/README.md)，仅从 CSV 重建其原始缓存需要另备对应输入。
