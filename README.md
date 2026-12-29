@@ -4,6 +4,12 @@
 
 在同一组冻结的 MR-TRACE 19k 权重上，我们检验了一个问题。主干已经输出了异常分数，模型还能从哪些时间位置、哪些通道和哪些尺度找回有用的证据？
 
+## TSB-AD-U 恢复前六路 logits
+
+[正式集 350 条](logits/eval/U) · [开发集 47 条](logits/dev/U) · [索引](logits/index.csv) · [读取与时间对齐](logits/README.md)
+
+新校准实验请读取 `logits/`。每条序列对应一个 NPZ，内含 `s1、s2、s4、s8、s16、s32` 六路原生 logit，保留各自的时间长度。
+
 ## 原版逐点分数缓存
 
 [正式集 350 条](native/eval/U) · [开发集 47 条](native/dev/U) · [文件索引和 SHA-256](native/index.csv) · [读取方法](native/README.md)
