@@ -4,6 +4,12 @@
 
 在同一组冻结的 MR-TRACE 19k 权重上，我们检验了一个问题。主干已经输出了异常分数，模型还能从哪些时间位置、哪些通道和哪些尺度找回有用的证据？
 
+## MR-TRACE 1× 与 Time-RCD 的单变量差距
+
+[下载离线 HTML](https://raw.githubusercontent.com/ayumurephael/MR-TRACE_EXPLORE/main/uni-gap/index.html) · [复现与证据](uni-gap/README.md) · [350 条配对结果](uni-gap/files.csv) · [14 路架构干预](uni-gap/network/README.md) · [训练审计](uni-gap/training/README.md)
+
+统一完整序列后，原生 MR-TRACE 1× 与 Time-RCD 的 VUS-PR 分别为 40.52% 和 49.07%。长异常对模型能看到的上下文敏感，孤立点的定位差距在统一窗口后仍存在。报告提供 350 条可切换案例、窗口与归一化交叉干预、同图换权重、逐层位置探针和 19k 实际训练监督审计。这里的 1× 与下方的六倍率研究分开统计。
+
 ## 外部六倍率失败案例分析
 
 [下载离线 HTML](https://raw.githubusercontent.com/ayumurephael/MR-TRACE_EXPLORE/main/six-scale/index.html) · [对照与复现](six-scale/README.md) · [逐文件结果](six-scale/core/files.csv) · [H100 时间跨度干预](six-scale/context/README.md) · [通道干预](six-scale/channels/README.md)

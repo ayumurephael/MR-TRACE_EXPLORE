@@ -1,0 +1,152 @@
+[
+  {
+    "file": "pretrain_checkpoint_best_uni.pth",
+    "sha256": "be8906c6a62f16cedd8fe0fe48ef11c4363099633ed6ba8780af819337f7ffaa",
+    "epoch": 6,
+    "config": {
+      "d_model": 512,
+      "d_proj": 256,
+      "patch_size": 16,
+      "num_query_tokens": 1,
+      "num_layers": 8,
+      "num_heads": 8,
+      "d_ff_dropout": 0.1,
+      "use_rope": true,
+      "activation": "gelu",
+      "num_features": 1
+    },
+    "optimizer_steps": [
+      22266
+    ],
+    "optimizer_groups": [
+      {
+        "lr": 0.0005,
+        "weight_decay": 1e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08
+      }
+    ],
+    "shapes": {
+      "ts_encoder.embedding_layer.weight": [
+        512,
+        16
+      ],
+      "ts_encoder.embedding_layer.bias": [
+        512
+      ],
+      "reconstruction_head.0.weight": [
+        1024,
+        256
+      ],
+      "reconstruction_head.0.bias": [
+        1024
+      ],
+      "reconstruction_head.3.weight": [
+        1024,
+        1024
+      ],
+      "reconstruction_head.3.bias": [
+        1024
+      ],
+      "reconstruction_head.6.weight": [
+        1,
+        1024
+      ],
+      "reconstruction_head.6.bias": [
+        1
+      ],
+      "anomaly_head.0.weight": [
+        128,
+        256
+      ],
+      "anomaly_head.0.bias": [
+        128
+      ],
+      "anomaly_head.3.weight": [
+        2,
+        128
+      ],
+      "anomaly_head.3.bias": [
+        2
+      ]
+    }
+  },
+  {
+    "file": "pretrain_checkpoint_best_multi.pth",
+    "sha256": "a497ac910f24f8fb347d690a21b60d74bc04785ebc777880553c158dea4434d0",
+    "epoch": 2,
+    "config": {
+      "d_model": 512,
+      "d_proj": 256,
+      "patch_size": 16,
+      "num_query_tokens": 1,
+      "num_layers": 8,
+      "num_heads": 8,
+      "d_ff_dropout": 0.1,
+      "use_rope": true,
+      "activation": "gelu",
+      "num_features": 8
+    },
+    "optimizer_steps": [
+      35610
+    ],
+    "optimizer_groups": [
+      {
+        "lr": 0.0005,
+        "weight_decay": 1e-05,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08
+      }
+    ],
+    "shapes": {
+      "ts_encoder.embedding_layer.weight": [
+        512,
+        16
+      ],
+      "ts_encoder.embedding_layer.bias": [
+        512
+      ],
+      "reconstruction_head.0.weight": [
+        1024,
+        256
+      ],
+      "reconstruction_head.0.bias": [
+        1024
+      ],
+      "reconstruction_head.3.weight": [
+        1024,
+        1024
+      ],
+      "reconstruction_head.3.bias": [
+        1024
+      ],
+      "reconstruction_head.6.weight": [
+        1,
+        1024
+      ],
+      "reconstruction_head.6.bias": [
+        1
+      ],
+      "anomaly_head.0.weight": [
+        128,
+        256
+      ],
+      "anomaly_head.0.bias": [
+        128
+      ],
+      "anomaly_head.3.weight": [
+        2,
+        128
+      ],
+      "anomaly_head.3.bias": [
+        2
+      ]
+    }
+  }
+]
