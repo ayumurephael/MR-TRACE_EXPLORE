@@ -4,6 +4,12 @@
 
 在同一组冻结的 MR-TRACE 19k 权重上，我们检验了一个问题。主干已经输出了异常分数，模型还能从哪些时间位置、哪些通道和哪些尺度找回有用的证据？
 
+## 外部六倍率失败案例分析
+
+[下载离线 HTML](https://raw.githubusercontent.com/ayumurephael/MR-TRACE_EXPLORE/main/six-scale/index.html) · [对照与复现](six-scale/README.md) · [逐文件结果](six-scale/core/files.csv) · [H100 时间跨度干预](six-scale/context/README.md) · [通道干预](six-scale/channels/README.md)
+
+在相同 19k 权重下，外部 1× 切换到现行六倍率校准，U / M 的平均 VUS-PR 分别提升 10.63 / 20.77 个百分点。固定六倍率局部支持度后，对应提升 7.00 / 15.34 点。报告覆盖 530 条文件与 28,504 个事件，区分原版校准、现行校准和局部支持度，包含可检索的逐序列对照。后文保留早期架构探索的原始基线和配置。
+
 ## TSB-AD-U 恢复前六路 logits
 
 [正式集 350 条](logits/eval/U) · [开发集 47 条](logits/dev/U) · [索引](logits/index.csv) · [读取与时间对齐](logits/README.md)
